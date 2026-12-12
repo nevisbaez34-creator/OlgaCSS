@@ -1,9 +1,10 @@
 <p align="center">
   <img src="https://raw.githubusercontent.com/nevisbaez34-creator/OlgaCSS/main/logo.svg" alt="OlgaCSS Logo" width="540" />
 </p>
-# OlgaCSS v2.0
 
-**OlgaCSS** es un motor CSS nativo ultrarrápido y sin dependencias que unifica la sintaxis de teclados **estadounidenses (US)**, **latinoamericanos (LATAM)** y **españoles (ES)**, añadiendo macros de diseño, funciones de color, mixins, anidamiento y utilidades modernas.
+# OlgaCSS v3.1.0
+
+**OlgaCSS** es un motor CSS nativo ultrarrápido y sin dependencias que unifica la sintaxis de teclados **estadounidenses (US)**, **latinoamericanos (LATAM)** y **españoles (ES)**, incorporando **OlgaStrict** con reporte garantizado en consola, mixins parametrizables, anidamiento profundo, funciones y macros modernas.
 
 * **CDN Oficial:** `https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/ocss.js`
 * **Extensión de archivo:** `.ocss`
@@ -28,10 +29,12 @@ Incluye el script oficial desde jsDelivr en el `<head>` de tu HTML:
 </head>
 <body>
   <div ocss="background： #1e293b； color： white； padding： 20px； @redondo；">
-    ¡Hola OlgaCSS desde CDN!
+    ¡Hola OlgaCSS v3.1.0 desde CDN!
   </div>
 
   <style type="text/ocss">
+    @olgastrict on;
+
     .caja ¡
       background： #0284c7；
       padding： 16px；
@@ -56,6 +59,11 @@ Operadores: + ＋, - － — –, * ＊ ×, / ／ ÷, = ＝
 
 Comentarios: // comentario de línea y /* comentario de bloque */
 
+OlgaStrict (Control de errores en consola)
+@olgastrict on; / @olgastrict warn; / @olgastrict error; / @olgastrict off;
+
+Detecta bloques o paréntesis sin cerrar, llaves sobrantes, macros desconocidas, declaraciones vacías y falta de ;, enviando los diagnósticos directamente a la consola con línea y sugerencia.
+
 Macros de Layout y Diseño (@comando;)
 @centrar; / @centrar-col; — Centra elementos con Flexbox.
 
@@ -67,34 +75,40 @@ Macros de Layout y Diseño (@comando;)
 
 @pantalla; / @llenar; — Dimensiones de pantalla completa o contenedor completo.
 
-@fijo-arriba; — Barra fija en la parte superior (z-index: 1000).
+@fijo-arriba; / @pegar-arriba(0); / @absoluto(t, r, b, l); — Posicionamiento rápido.
 
 @cristal; / @cristal(14px); — Efecto glassmorphism con desenfoque de fondo.
 
-@sombra(suave | media | fuerte); — Sombras listas para usar.
+@gradiente(dir, c1, c2); / @texto-gradiente(c1, c2); — Degradados de fondo y texto.
 
-@truncar; / @ocultar; — Corte de texto con puntos suspensivos u ocultamiento.
+@borde(ancho, color, estilo); / @espacio(padding, margin); / @aspecto(16/9); — Atajos de estilo.
 
-@suave; / @suave(0.3s); / @reset; — Transiciones suaves y reinicio base.
+@sombra(suave | media | fuerte | neon); — Sombras listas para usar.
 
-@redondo; — Borde circular (border-radius: 9999px).
+@truncar; / @ocultar; / @scroll-oculto; — Control de desborde y visibilidad.
+
+@suave; / @suave(0.3s); / @redondo; / @reset; — Transiciones, bordes circulares y reinicio base.
 
 Funciones de Valor, Color y Atajos
 $nombre-variable — Equivale a var(--nombre-variable).
 
 fluido(min, max) — Tamaño responsivo con clamp().
 
-oscuro(color, %) / claro(color, %) / alfa(color, %) — Ajustes de color con color-mix().
+oscuro(color, %) / claro(color, %) / alfa(color, %) / mezcla(c1, c2, %) — Ajustes con color-mix().
+
+rem(px) — Convierte píxeles a rem (base 16px).
 
 tam: ancho alto; — Define width y height en una sola línea.
 
 pos: arriba derecha abajo izquierda; — Define las cuatro posiciones en una línea.
 
 Mixins, Anidamiento, Animaciones y API JS
-@mixin nombre ¡ ... ! y @usar nombre; — Reutilización de bloques de estilos.
+@mixin nombre($arg) ¡ ... ! y @usar nombre(valor); — Bloques reutilizables con o sin parámetros.
 
-Anidamiento (&): Selectores hijos y pseudoclases (&:hover) dentro del bloque padre.
+Anidamiento (&): Selectores hijos, pseudoclases (&:hover) y reglas @media / @supports anidadas.
+@animar(flotar | latido | girar | aparecer | rebote | pulso | sacudir | deslizar, 2s); — Animaciones integradas.
 
-@animar(flotar | latido | girar | aparecer, 2s); — Animaciones integradas.
+API (window.OlgaCSS): compile(), validate(), minify(), mount(), registerMacro(), setVar(), getVar(), setTheme(), scanDocument() y watch().
+@animar(flotar | latido | girar | aparecer | rebote | pulso | sacudir | deslizar, 2s); — Animaciones integradas.
 
-API (window.OlgaCSS): compile(), minify(), mount(), setVar(), getVar(), setTheme(), scanDocument() y watch().
+API (window.OlgaCSS): compile(), validate(), minify(), mount(), registerMacro(), setVar(), getVar(), setTheme(), scanDocument() y watch().
