@@ -1,50 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" width="640" height="180" role="img" aria-label="OlgaCSS Logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-label="OlgaCSS v3.1 Logo">
   <defs>
-    <linearGradient id="olga-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="olgaFrame" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="50%" stop-color="#6366f1" />
-      <stop offset="100%" stop-color="#a855f7" />
+      <stop offset="50%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#ff6b00" />
     </linearGradient>
-
-    <linearGradient id="badge-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a" />
-      <stop offset="100%" stop-color="#1e293b" />
+    <linearGradient id="olgaAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff6b00" />
+      <stop offset="100%" stop-color="#ffb703" />
     </linearGradient>
-
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="4" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
   </defs>
 
   
-  <g transform="translate(24, 22)">
-    <rect x="0" y="0" width="136" height="136" rx="30" fill="url(#badge-bg)" stroke="url(#olga-grad)" stroke-width="4" />
-
-    
-    <text x="20" y="84" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="52" font-weight="800" fill="#38bdf8" filter="url(#glow)">¡</text>
-    <text x="48" y="86" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="60" font-weight="800" fill="url(#olga-grad)">O</text>
-    <text x="90" y="84" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="52" font-weight="800" fill="#a855f7" filter="url(#glow)">!</text>
-
-    
-    <text x="68" y="118" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#94a3b8" letter-spacing="3">¿ .ocss ?</text>
-  </g>
+  <rect x="20" y="20" width="120" height="120" rx="28" fill="#0f172a" stroke="url(#olgaFrame)" stroke-width="4" />
+  <path d="M62 52 C48 52, 44 60, 44 70 C44 77, 38 80, 38 80 C38 80, 44 83, 44 90 C44 100, 48 108, 62 108" fill="none" stroke="url(#olgaAccent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M98 52 C112 52, 116 60, 116 70 C116 77, 122 80, 122 80 C122 80, 116 83, 116 90 C116 100, 112 108, 98 108" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+  <ellipse cx="80" cy="80" rx="11" ry="20" fill="none" stroke="url(#olgaAccent)" stroke-width="5" />
 
   
-  <g transform="translate(184, 30)">
-    <text x="0" y="68" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="64" font-weight="900" letter-spacing="-1.5" fill="#f8fafc">
-      Olga<tspan fill="url(#olga-grad)">CSS</tspan>
-    </text>
+  <text x="166" y="88" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="48" font-weight="800" fill="#f8fafc" letter-spacing="-0.5">
+    Olga<tspan fill="#38bdf8">CSS</tspan>
+  </text>
 
-    
-    <text x="2" y="102" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="500" fill="#94a3b8" letter-spacing="0.4">
-      Motor CSS Nativo Universal • Teclados US / LATAM / ES
-    </text>
-
-    
-    <rect x="2" y="116" width="118" height="24" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
-    <text x="61" y="132" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" fill="#38bdf8">
-      v2.0 • .ocss
-    </text>
-  </g>
+  
+  <rect x="166" y="106" width="176" height="26" rx="13" fill="#111827" stroke="#38bdf8" stroke-width="2" />
+  <text x="254" y="123" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="700" fill="#7dd3fc">
+    v3.1.0 • OlgaStrict
+  </text>
 </svg>
