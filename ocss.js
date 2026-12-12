@@ -1,24 +1,21 @@
 /**
- * OlgaCSS Engine v2.0 — Ultra-Lightweight Native CSS Engine
- * 55 Funciones y características: Lexer seguro, teclados US/LATAM/ES, Mixins,
- * Nesting, Variables dinámicas, Atajos de diseño, Animaciones y API DOM.
+ * OlgaCSS Engine v2.1.0 — Production Ready
+ * Motor CSS nativo sin dependencias con soporte US / LATAM / ES,
+ * lexer seguro, macros, mixins, anidamiento estable, caché y observador DOM.
  */
 (function (global) {
   "use strict";
 
-  // =========================================================================
-  // 1-20: MAPEO UNIVERSAL DE TECLADOS (US, LATAM, ES Y TIPOGRÁFICOS)
-  // =========================================================================
   const TOKEN_MAP = new Map([
-    // 1-4: Paréntesis y agrupadores
+    // Paréntesis y agrupadores
     ["（", "("], ["）", ")"], ["〔", "("], ["〕", ")"], ["⦅", "("], ["⦆", ")"],
-    // 5-8: Corchetes y bloques
+    // Corchetes y bloques
     ["【", "["], ["】", "]"], ["［", "["], ["］", "]"], ["｛", "{"], ["｝", "}"],
-    // 9-12: Signos invertidos ES/LATAM como bloques y funciones
+    // Signos invertidos ES/LATAM como delimitadores alternativos
     ["¿", "("], ["?", ")"], ["¡", "{"], ["!", "}"],
-    // 13-16: Puntuación de declaración y separación
+    // Puntuación de declaración y separación
     ["：", ":"], ["；", ";"], ["，", ","], ["．", "."], ["·", "."],
-    // 17-20: Operadores matemáticos y selectores
+    // Operadores matemáticos y selectores
     ["＋", "+"], ["－", "-"], ["—", "-"], ["–", "-"], ["＊", "*"], ["×", "*"],
     ["／", "/"], ["÷", "/"], ["＝", "="], ["＞", ">"], ["＜", "<"], ["～", "~"],
     ["＃", "#"], ["＠", "@"], ["％", "%"], ["＆", "&"], ["｜", "|"], ["＼", "\\"],
@@ -26,142 +23,102 @@
 
   const QUOTE_CHARS = new Set(['"', "'", "“", "”", "‘", "’", "«", "»"]);
 
-  // =========================================================================
-  // 21-35: MACROS Y ATAJOS DE PROPIEDADES / LAYOUT
-  // =========================================================================
-  const MACRO_EXPANSIONS = [
-    // 21: @centrar -> Flexbox centrado perfecto
-    [/@centrar\s*;/g, "display: flex; justify-content: center; align-items: center;"],
-    // 22: @centrar-col -> Flexbox columna centrada
-    [/@centrar-col\s*;/g, "display: flex; flex-direction: column; justify-content: center; align-items: center;"],
-    // 23: @fila -> Flexbox fila con separación opcional
-    [/@fila\(([^)]+)\)\s*;/g, "display: flex; flex-direction: row; gap: $1;"],
-    [/@fila\s*;/g, "display: flex; flex-direction: row;"],
-    // 24: @columna -> Flexbox columna con gap
-    [/@columna\(([^)]+)\)\s*;/g, "display: flex; flex-direction: column; gap: $1;"],
-    [/@columna\s*;/g, "display: flex; flex-direction: column;"],
-    // 25: @cuadricula(cols, gap) -> CSS Grid rápido
-    [/@cuadricula\(([^,]+),\s*([^)]+)\)\s*;/g, "display: grid; grid-template-columns: repeat($1, 1fr); gap: $2;"],
-    // 26: @pantalla -> 100vw x 100vh
-    [/@pantalla\s*;/g, "width: 100vw; height: 100vh;"],
-    // 27: @llenar -> 100% ancho y alto
-    [/@llenar\s*;/g, "width: 100%; height: 100%;"],
-    // 28: @fijo-arriba -> Header sticky/fixed superior
-    [/@fijo-arriba\s*;/g, "position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;"],
-    // 29: @cristal(blur) -> Glassmorphism instantáneo
-    [/@cristal\(([^)]+)\)\s*;/g, "background: rgba(255, 255, 255, 0.12); backdrop-filter: blur($1); -webkit-backdrop-filter: blur($1); border: 1px solid rgba(255, 255, 255, 0.2);"],
-    [/@cristal\s*;/g, "background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.2);"],
-    // 30: @sombra(nivel) -> Sombras predefinidas (suave, media, fuerte)
-    [/@sombra\(suave\)\s*;/g, "box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);"],
-    [/@sombra\(media\)\s*;/g, "box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);"],
-    [/@sombra\(fuerte\)\s*;/g, "box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);"],
-    // 31: @truncar -> Texto en una línea con puntos suspensivos
-    [/@truncar\s*;/g, "overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"],
-    // 32: @ocultar -> Ocultar elemento
-    [/@ocultar\s*;/g, "display: none !important;"],
-    // 33: @suave(tiempo) -> Transición global suave
-    [/@suave\(([^)]+)\)\s*;/g, "transition: all $1 cubic-bezier(0.4, 0, 0.2, 1);"],
-    [/@suave\s*;/g, "transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);"],
-    // 34: @redondo -> Círculo perfecto
-    [/@redondo\s*;/g, "border-radius: 9999px;"],
-    // 35: @reset -> Reset rápido de márgenes
-    [/@reset\s*;/g, "margin: 0; padding: 0; box-sizing: border-box;"],
-  ];
-
-  // =========================================================================
-  // 36-42: FUNCIONES DE VALOR Y UNIDADES INTELIGENTES
-  // =========================================================================
-  function expandFunctions(css) {
-    // 36: $variable -> var(--variable)
-    css = css.replace(/\$([a-zA-Z0-9_-]+)/g, "var(--$1)");
-    // 37: fluido(min, max) -> clamp() responsivo
-    css = css.replace(/fluido\(([^,]+),\s*([^)]+)\)/g, "clamp($1, 2.5vw + 0.5rem, $2)");
-    // 38: oscuro(color, %) -> color-mix con negro
-    css = css.replace(/oscuro\(([^,]+),\s*([^)]+)\)/g, "color-mix(in srgb, $1, #000 $2)");
-    // 39: claro(color, %) -> color-mix con blanco
-    css = css.replace(/claro\(([^,]+),\s*([^)]+)\)/g, "color-mix(in srgb, $1, #fff $2)");
-    // 40: alfa(color, opacidad%) -> color-mix transparente
-    css = css.replace(/alfa\(([^,]+),\s*([^)]+)\)/g, "color-mix(in srgb, $1 $2, transparent)");
-    // 41: tam(w, h) -> width y height en una sola línea
-    css = css.replace(/tam\s*:\s*([^\s;]+)\s+([^\s;]+)\s*;/g, "width: $1; height: $2;");
-    // 42: pos(top, right, bottom, left) -> posicionamiento rápido
-    css = css.replace(/pos\s*:\s*([^\s;]+)\s+([^\s;]+)\s+([^\s;]+)\s+([^\s;]+)\s*;/g, "top: $1; right: $2; bottom: $3; left: $4;");
-    return css;
-  }
-
-  // =========================================================================
-  // 43-46: SISTEMA DE MIXINS (@mixin nombre { ... } y @usar nombre;)
-  // =========================================================================
-  function processMixins(css) {
-    const mixins = new Map();
-    css = css.replace(/@mixin\s+([a-zA-Z0-9_-]+)\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, (_, name, body) => {
-      mixins.set(name, body.trim());
-      return "";
-    });
-    css = css.replace(/@usar\s+([a-zA-Z0-9_-]+)\s*;/g, (_, name) => {
-      return mixins.get(name) || `/* Mixin "${name}" no encontrado */`;
-    });
-    return css;
-  }
-
-  // =========================================================================
-  // 47: ANIMACIONES PREDEFINIDAS (@animacion flotar / latido / girar / aparecer)
-  // =========================================================================
   const BUILTIN_KEYFRAMES = {
-    flotar: `@keyframes olga-flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }`,
-    latido: `@keyframes olga-latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }`,
-    girar: `@keyframes olga-girar { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`,
-    aparecer: `@keyframes olga-aparecer { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }`,
+    flotar:
+      "@keyframes olga-flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }",
+    latido:
+      "@keyframes olga-latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }",
+    girar:
+      "@keyframes olga-girar { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }",
+    aparecer:
+      "@keyframes olga-aparecer { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }",
   };
 
-  function processAnimations(css) {
-    const used = new Set();
-    css = css.replace(/@animar\((flotar|latido|girar|aparecer)(?:,\s*([^)]+))?\)\s*;/g, (_, anim, dur) => {
-      used.add(anim);
-      const duration = dur ? dur.trim() : "2s";
-      const iter = anim === "aparecer" ? "1 forwards" : "infinite";
-      return `animation: olga-${anim} ${duration} ease-in-out ${iter};`;
-    });
-    let kfBlock = "";
-    used.forEach((anim) => {
-      kfBlock += BUILTIN_KEYFRAMES[anim] + "\n";
-    });
-    return kfBlock + css;
-  }
-
-  // =========================================================================
-  // 48: ANIDAMIENTO (NESTING) ESTILO SCSS/NATIVO CON '&'
-  // =========================================================================
-  function flattenNesting(css) {
-    // Soporta bloques anidados de 1 nivel con & o selectores hijos directos
-    let changed = true;
-    let safety = 0;
-    while (changed && safety < 10) {
-      changed = false;
-      safety++;
-      css = css.replace(/([^{};@]+)\{([^{}]*?)([^{};]+)\{([^{}]*)\}([^{}]*)\}/g, (match, parentSel, before, childSel, childBody, after) => {
-        changed = true;
-        const p = parentSel.trim();
-        const c = childSel.trim();
-        const resolvedSelector = c.includes("&") ? c.replace(/&/g, p) : `${p} ${c}`;
-        const parentBlock = (before.trim() || after.trim()) ? `${p} {\n  ${before.trim()}\n  ${after.trim()}\n}\n` : "";
-        const childBlock = `${resolvedSelector} {\n  ${childBody.trim()}\n}\n`;
-        return parentBlock + childBlock;
-      });
-    }
-    return css;
-  }
-
   function normalizeQuote(ch) {
-    return (ch === "‘" || ch === "’" || ch === "'") ? "'" : '"';
+    return ch === "‘" || ch === "’" || ch === "'" ? "'" : '"';
   }
 
-  // =========================================================================
-  // 49: COMPILADOR PRINCIPAL (LEXER + TRANSFORMADOR)
-  // =========================================================================
-  function compile(source, options = {}) {
-    if (typeof source !== "string") return "";
+  /**
+   * Divide argumentos por coma respetando paréntesis anidados y comillas.
+   */
+  function splitTopLevelArgs(input) {
+    const args = [];
+    let current = "";
+    let depth = 0;
+    let quote = null;
 
+    for (let i = 0; i < input.length; i++) {
+      const ch = input[i];
+      if (quote) {
+        current += ch;
+        if (ch === "\\" && i + 1 < input.length) {
+          current += input[++i];
+        } else if (ch === quote) {
+          quote = null;
+        }
+        continue;
+      }
+
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        current += ch;
+        continue;
+      }
+
+      if (ch === "(") {
+        depth++;
+        current += ch;
+      } else if (ch === ")") {
+        depth = Math.max(0, depth - 1);
+        current += ch;
+      } else if (ch === "," && depth === 0) {
+        args.push(current.trim());
+        current = "";
+      } else {
+        current += ch;
+      }
+    }
+
+    if (current.trim().length > 0 || args.length > 0) {
+      args.push(current.trim());
+    }
+    return args;
+  }
+
+  /**
+   * Encuentra el índice de la llave de cierre '}' correspondiente a openBraceIndex.
+   */
+  function findMatchingBrace(str, openBraceIndex) {
+    let depth = 0;
+    let quote = null;
+
+    for (let i = openBraceIndex; i < str.length; i++) {
+      const ch = str[i];
+      if (quote) {
+        if (ch === "\\" && i + 1 < str.length) {
+          i++;
+        } else if (ch === quote) {
+          quote = null;
+        }
+        continue;
+      }
+
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === "{") {
+        depth++;
+      } else if (ch === "}") {
+        depth--;
+        if (depth === 0) return i;
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Lexer principal: normaliza signos US/LATAM/ES sin alterar strings ni comentarios.
+   */
+  function lexNormalize(source) {
     let out = "";
     let i = 0;
     const len = source.length;
@@ -170,40 +127,55 @@
       const ch = source[i];
       const next = source[i + 1];
 
-      // Comentarios /* ... */
+      // Comentario de bloque /* ... */
       if (ch === "/" && next === "*") {
         out += "/*";
         i += 2;
-        while (i < len && !(source[i] === "*" && source[i + 1] === "/")) out += source[i++];
-        if (i < len) { out += "*/"; i += 2; }
+        while (i < len && !(source[i] === "*" && source[i + 1] === "/")) {
+          out += source[i++];
+        }
+        if (i < len) {
+          out += "*/";
+          i += 2;
+        }
         continue;
       }
 
-      // Comentarios de línea // ...
+      // Comentario de línea // ...
       if (ch === "/" && next === "/") {
         out += "/*";
         i += 2;
-        while (i < len && source[i] !== "\n") out += source[i++];
+        while (i < len && source[i] !== "\n") {
+          out += source[i++];
+        }
         out += " */";
         continue;
       }
 
-      // Cadenas protegidas ("...", '...', «...», “...”)
+      // Cadenas de texto
       if (QUOTE_CHARS.has(ch)) {
         const qType = normalizeQuote(ch);
         out += qType;
         i++;
         while (i < len) {
           const c = source[i];
-          if (c === "\\") { out += c + (source[i + 1] ?? ""); i += 2; continue; }
-          if (QUOTE_CHARS.has(c) && normalizeQuote(c) === qType) { out += qType; i++; break; }
+          if (c === "\\") {
+            out += c + (source[i + 1] ?? "");
+            i += 2;
+            continue;
+          }
+          if (QUOTE_CHARS.has(c) && normalizeQuote(c) === qType) {
+            out += qType;
+            i++;
+            break;
+          }
           out += c;
           i++;
         }
         continue;
       }
 
-      // Proteger !important
+      // Preservar !important
       if (ch === "!" && /^important\b/i.test(source.slice(i + 1).trimStart())) {
         out += "!";
         i++;
@@ -214,29 +186,239 @@
       i++;
     }
 
-    // Pipeline de transformaciones
-    out = processMixins(out);
-    for (const [regex, replacement] of MACRO_EXPANSIONS) {
-      out = out.replace(regex, replacement);
-    }
-    out = expandFunctions(out);
-    out = processAnimations(out);
-    out = flattenNesting(out);
-
-    // 50: Minificación opcional
-    if (options.minify) {
-      out = minify(out);
-    }
-
-    return out.trim();
+    return out;
   }
 
-  // =========================================================================
-  // 50-55: API DEL MOTOR (MINIFY, MOUNT, VARS, THEME, WATCH, EXPORT)
-  // =========================================================================
+  /**
+   * Procesa @mixin nombre { ... } y @usar nombre; de forma segura (sin recursión infinita).
+   */
+  function processMixins(css) {
+    const mixins = new Map();
+    let result = "";
+    let i = 0;
 
-  // 50: Minificador CSS ultrarrápido
+    while (i < css.length) {
+      const mixinMatch = css.slice(i).match(/^@mixin\s+([a-zA-Z0-9_-]+)\s*\{/);
+      if (mixinMatch) {
+        const name = mixinMatch[1];
+        const braceStart = i + mixinMatch[0].length - 1;
+        const braceEnd = findMatchingBrace(css, braceStart);
+        if (braceEnd !== -1) {
+          mixins.set(name, css.slice(braceStart + 1, braceEnd).trim());
+          i = braceEnd + 1;
+          continue;
+        }
+      }
+      result += css[i++];
+    }
+
+    function resolveUsar(text, seen = new Set()) {
+      return text.replace(/@usar\s+([a-zA-Z0-9_-]+)\s*;/g, (_, name) => {
+        if (seen.has(name)) {
+          return `/* Ciclo detectado en mixin "${name}" */`;
+        }
+        if (!mixins.has(name)) {
+          return `/* Mixin "${name}" no definido */`;
+        }
+        const nextSeen = new Set(seen);
+        nextSeen.add(name);
+        return resolveUsar(mixins.get(name), nextSeen);
+      });
+    }
+
+    return resolveUsar(result);
+  }
+
+  /**
+   * Expande macros @comando; de layout y utilidades.
+   */
+  function expandMacros(css) {
+    return css
+      .replace(/@centrar-col\s*;/g, "display: flex; flex-direction: column; justify-content: center; align-items: center;")
+      .replace(/@centrar\s*;/g, "display: flex; justify-content: center; align-items: center;")
+      .replace(/@fila\(([^;{}]+)\)\s*;/g, (_, gap) => `display: flex; flex-direction: row; gap: ${gap.trim()};`)
+      .replace(/@fila\s*;/g, "display: flex; flex-direction: row;")
+      .replace(/@columna\(([^;{}]+)\)\s*;/g, (_, gap) => `display: flex; flex-direction: column; gap: ${gap.trim()};`)
+      .replace(/@columna\s*;/g, "display: flex; flex-direction: column;")
+      .replace(/@cuadricula\(([^;{}]+)\)\s*;/g, (_, rawArgs) => {
+        const [cols = "2", gap = "16px"] = splitTopLevelArgs(rawArgs);
+        return `display: grid; grid-template-columns: repeat(${cols}, minmax(0, 1fr)); gap: ${gap};`;
+      })
+      .replace(/@pantalla\s*;/g, "width: 100vw; min-height: 100vh;")
+      .replace(/@llenar\s*;/g, "width: 100%; height: 100%;")
+      .replace(/@fijo-arriba\s*;/g, "position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;")
+      .replace(/@cristal\(([^;{}]+)\)\s*;/g, (_, blur) => {
+        const b = blur.trim();
+        return `background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(${b}); -webkit-backdrop-filter: blur(${b}); border: 1px solid rgba(255, 255, 255, 0.2);`;
+      })
+      .replace(/@cristal\s*;/g, "background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.2);")
+      .replace(/@sombra\(suave\)\s*;/g, "box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);")
+      .replace(/@sombra\(media\)\s*;/g, "box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);")
+      .replace(/@sombra\(fuerte\)\s*;/g, "box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);")
+      .replace(/@truncar\s*;/g, "overflow: hidden; text-overflow: ellipsis; white-space: nowrap;")
+      .replace(/@ocultar\s*;/g, "display: none !important;")
+      .replace(/@suave\(([^;{}]+)\)\s*;/g, (_, dur) => `transition: all ${dur.trim()} cubic-bezier(0.4, 0, 0.2, 1);`)
+      .replace(/@suave\s*;/g, "transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);")
+      .replace(/@redondo\s*;/g, "border-radius: 9999px;")
+      .replace(/@reset\s*;/g, "margin: 0; padding: 0; box-sizing: border-box;");
+  }
+
+  /**
+   * Expande funciones de valor ($var, fluido, oscuro, claro, alfa, tam, pos).
+   */
+  function expandFunctions(css) {
+    // $variable -> var(--variable) (evita capturar propiedades/funciones ya válidas)
+    css = css.replace(/(?<![a-zA-Z0-9_-])\$([a-zA-Z][a-zA-Z0-9_-]*)/g, "var(--$1)");
+
+    // fluido(min, max)
+    css = css.replace(/\bfluido\(([^;{}]+)\)/g, (_, raw) => {
+      const [minVal = "1rem", maxVal = "2rem"] = splitTopLevelArgs(raw);
+      return `clamp(${minVal}, 2.5vw + 0.5rem, ${maxVal})`;
+    });
+
+    // oscuro(color, %)
+    css = css.replace(/\boscuro\(([^;{}]+)\)/g, (_, raw) => {
+      const [color = "#000", pct = "20%"] = splitTopLevelArgs(raw);
+      return `color-mix(in srgb, ${color}, #000 ${pct})`;
+    });
+
+    // claro(color, %)
+    css = css.replace(/\bclaro\(([^;{}]+)\)/g, (_, raw) => {
+      const [color = "#fff", pct = "20%"] = splitTopLevelArgs(raw);
+      return `color-mix(in srgb, ${color}, #fff ${pct})`;
+    });
+
+    // alfa(color, %)
+    css = css.replace(/\balfa\(([^;{}]+)\)/g, (_, raw) => {
+      const [color = "#000", pct = "50%"] = splitTopLevelArgs(raw);
+      return `color-mix(in srgb, ${color} ${pct}, transparent)`;
+    });
+
+    // tam: ancho alto;
+    css = css.replace(/\btam\s*:\s*([^;{}]+);/g, (_, expr) => {
+      const parts = expr.trim().split(/\s+/);
+      if (parts.length < 2) return `width: ${expr.trim()};`;
+      const [w, ...rest] = parts;
+      return `width: ${w}; height: ${rest.join(" ")};`;
+    });
+
+    // pos: top right bottom left;
+    css = css.replace(/\bpos\s*:\s*([^;{}]+);/g, (_, expr) => {
+      const parts = expr.trim().split(/\s+/);
+      if (parts.length < 4) return `inset: ${expr.trim()};`;
+      const [t, r, b, ...lRest] = parts;
+      return `top: ${t}; right: ${r}; bottom: ${b}; left: ${lRest.join(" ")};`;
+    });
+
+    return css;
+  }
+
+  /**
+   * Inyecta @keyframes usados por @animar(...).
+   */
+  function processAnimations(css) {
+    const used = new Set();
+    const updated = css.replace(
+      /@animar\((flotar|latido|girar|aparecer)(?:\s*,\s*([^;{}()]+))?\)\s*;/g,
+      (_, anim, dur) => {
+        used.add(anim);
+        const duration = dur ? dur.trim() : "2s";
+        const iter = anim === "aparecer" ? "1 forwards" : "infinite";
+        return `animation: olga-${anim} ${duration} ease-in-out ${iter};`;
+      }
+    );
+
+    if (used.size === 0) return updated;
+
+    const keyframes = Array.from(used)
+      .map((name) => BUILTIN_KEYFRAMES[name])
+      .join("\n");
+
+    return `${keyframes}\n${updated}`;
+  }
+
+  /**
+   * Aplana selectores anidados con seguridad sin alterar @media ni @keyframes.
+   */
+  function flattenBlock(selector, body) {
+    const trimmedSelector = selector.trim();
+
+    // No aplanar reglas at-rule de contenedor/animación/fuente
+    if (/^@(media|keyframes|font-face|supports|layer|page)/i.test(trimmedSelector)) {
+      return `${trimmedSelector} {\n${body.trim()}\n}\n`;
+    }
+
+    let ownDecls = "";
+    let nestedOutput = "";
+    let i = 0;
+
+    while (i < body.length) {
+      const openIdx = body.indexOf("{", i);
+      if (openIdx === -1) {
+        ownDecls += body.slice(i);
+        break;
+      }
+
+      const rawHeader = body.slice(i, openIdx);
+      // Separar declaraciones previas del selector hijo
+      const lastSemi = rawHeader.lastIndexOf(";");
+      if (lastSemi !== -1) {
+        ownDecls += rawHeader.slice(0, lastSemi + 1);
+      }
+      const childSelector = (lastSemi !== -1 ? rawHeader.slice(lastSemi + 1) : rawHeader).trim();
+      const closeIdx = findMatchingBrace(body, openIdx);
+
+      if (closeIdx === -1) {
+        ownDecls += body.slice(i);
+        break;
+      }
+
+      const childBody = body.slice(openIdx + 1, closeIdx);
+      const fullChildSelector = childSelector.includes("&")
+        ? childSelector.replace(/&/g, trimmedSelector)
+        : `${trimmedSelector} ${childSelector}`;
+
+      nestedOutput += flattenBlock(fullChildSelector, childBody);
+      i = closeIdx + 1;
+    }
+
+    let out = "";
+    const cleanDecls = ownDecls.trim();
+    if (cleanDecls) {
+      out += `${trimmedSelector} {\n  ${cleanDecls}\n}\n`;
+    }
+    out += nestedOutput;
+    return out;
+  }
+
+  function flattenNesting(css) {
+    let out = "";
+    let i = 0;
+
+    while (i < css.length) {
+      const openIdx = css.indexOf("{", i);
+      if (openIdx === -1) {
+        out += css.slice(i);
+        break;
+      }
+
+      const header = css.slice(i, openIdx).trim();
+      const closeIdx = findMatchingBrace(css, openIdx);
+      if (closeIdx === -1) {
+        out += css.slice(i);
+        break;
+      }
+
+      const body = css.slice(openIdx + 1, closeIdx);
+      out += flattenBlock(header, body);
+      i = closeIdx + 1;
+    }
+
+    return out;
+  }
+
   function minify(css) {
+    if (typeof css !== "string") return "";
     return css
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/\s+/g, " ")
@@ -245,91 +427,148 @@
       .trim();
   }
 
-  // 51: Inyección y actualización en el DOM
+  function compile(source, options = {}) {
+    if (typeof source !== "string" || !source.trim()) return "";
+    try {
+      let css = lexNormalize(source);
+      css = processMixins(css);
+      css = expandMacros(css);
+      css = expandFunctions(css);
+      css = processAnimations(css);
+      css = flattenNesting(css);
+      if (options && options.minify) {
+        css = minify(css);
+      }
+      return css.trim();
+    } catch (err) {
+      console.error("[OlgaCSS] Error de compilación:", err);
+      return "";
+    }
+  }
+
   function mount(source, id = "olgacss-runtime", options = {}) {
+    if (typeof document === "undefined") return compile(source, options);
     const css = compile(source, options);
     let style = document.getElementById(id);
     if (!style) {
       style = document.createElement("style");
       style.id = id;
-      style.setAttribute("data-engine", "OlgaCSS-v2");
+      style.setAttribute("data-engine", "OlgaCSS-v2.1");
       document.head.appendChild(style);
     }
-    style.textContent = css;
+    if (style.textContent !== css) {
+      style.textContent = css;
+    }
     return css;
   }
 
-  // 52: Control dinámico de variables CSS ($var)
-  function setVar(name, value, target = document.documentElement) {
-    const cleanName = name.startsWith("--") ? name : `--${name.replace(/^\$/, "")}`;
-    target.style.setProperty(cleanName, value);
+  function setVar(name, value, target) {
+    if (typeof document === "undefined") return;
+    const el = target || document.documentElement;
+    const prop = name.startsWith("--") ? name : `--${name.replace(/^\$/, "")}`;
+    el.style.setProperty(prop, value);
   }
 
-  function getVar(name, target = document.documentElement) {
-    const cleanName = name.startsWith("--") ? name : `--${name.replace(/^\$/, "")}`;
-    return getComputedStyle(target).getPropertyValue(cleanName).trim();
+  function getVar(name, target) {
+    if (typeof document === "undefined" || typeof getComputedStyle === "undefined") return "";
+    const el = target || document.documentElement;
+    const prop = name.startsWith("--") ? name : `--${name.replace(/^\$/, "")}`;
+    return getComputedStyle(el).getPropertyValue(prop).trim();
   }
 
-  // 53: Cambio de tema instantáneo (data-tema)
   function setTheme(themeName) {
+    if (typeof document === "undefined") return;
     document.documentElement.setAttribute("data-tema", themeName);
   }
 
-  // 54: Escaneo de <style type="text/ocss">, <link href="*.ocss"> y atributos inline ocss="..."
+  const processedInlineElements = typeof WeakSet !== "undefined" ? new WeakSet() : null;
+  const loadedExternalCache = new Map();
+  let inlineCounter = 0;
+
   async function scanDocument() {
-    // Atributos inline: <div ocss="background： red； @centrar；">
-    document.querySelectorAll("[ocss]").forEach((el, idx) => {
-      const cls = `ocss-inline-el-${idx}`;
+    if (typeof document === "undefined") return;
+
+    // 1. Atributos inline [ocss] sin duplicar clases
+    document.querySelectorAll("[ocss]").forEach((el) => {
+      if (processedInlineElements && processedInlineElements.has(el)) return;
+      const cls = `ocss-el-${++inlineCounter}`;
       el.classList.add(cls);
       mount(`.${cls} { ${el.getAttribute("ocss")} }`, `style-${cls}`);
+      if (processedInlineElements) processedInlineElements.add(el);
     });
 
-    // Bloques <style type="text/ocss">
+    // 2. Bloques <style type="text/ocss">
     document.querySelectorAll('style[type="text/ocss"]').forEach((block, idx) => {
       const id = block.id ? `${block.id}-compiled` : `ocss-block-${idx}`;
       mount(block.textContent, id);
     });
 
-    // Archivos externos .ocss
+    // 3. Hojas externas .ocss con caché
     const links = document.querySelectorAll('link[type="text/ocss"], link[href$=".ocss"]');
     for (let idx = 0; idx < links.length; idx++) {
       const href = links[idx].getAttribute("href");
       if (!href) continue;
       try {
-        const res = await fetch(href);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        mount(await res.text(), `ocss-file-${idx}`);
+        let raw = loadedExternalCache.get(href);
+        if (!raw) {
+          const res = await fetch(href);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          raw = await res.text();
+          loadedExternalCache.set(href, raw);
+        }
+        mount(raw, `ocss-file-${idx}`);
       } catch (err) {
-        console.warn(`[OlgaCSS] Error cargando "${href}":`, err.message);
+        console.warn(`[OlgaCSS] No se pudo cargar "${href}":`, err.message);
       }
     }
   }
 
-  // 55: Observador en tiempo real de cambios en el DOM
-  function watch() {
+  function watch(debounceMs = 60) {
+    if (typeof document === "undefined" || typeof MutationObserver === "undefined") {
+      return null;
+    }
+
+    let timer = null;
+    const scheduleScan = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        scanDocument();
+      }, debounceMs);
+    };
+
     const observer = new MutationObserver((mutations) => {
       for (const m of mutations) {
+        const targetEl = m.target && m.target.nodeType === 1 ? m.target : m.target && m.target.parentElement;
+        if (targetEl && targetEl.matches && targetEl.matches('style[data-engine^="OlgaCSS"]')) {
+          continue;
+        }
         if (m.type === "attributes" && m.attributeName === "ocss") {
-          scanDocument();
+          if (processedInlineElements && m.target) {
+            processedInlineElements.delete(m.target);
+          }
+          scheduleScan();
           break;
         }
-        if (m.addedNodes.length > 0) {
-          scanDocument();
+        if (m.type === "childList" && m.addedNodes.length > 0) {
+          scheduleScan();
           break;
         }
       }
     });
+
     observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
       attributes: true,
       attributeFilter: ["ocss"],
     });
+
     return observer;
   }
 
   const OlgaCSS = {
-    version: "2.0.0",
+    version: "2.1.0",
     extension: ".ocss",
     mimeType: "text/ocss",
     TOKEN_MAP,
