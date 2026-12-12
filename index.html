@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OlgaCSS v2.0 — Motor CSS Universal (US / LATAM / ES)</title>
+  <script src="https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/ocss.js"></script>
+  <style type="text/ocss">
+    :root ¡
+      --bg： #070b14；
+      --panel： #0f172a；
+      --panel-alt： #1e293b；
+      --border： #283548；
+      --accent： #38bdf8；
+      --accent-2： #818cf8；
+      --text： #f1f5f9；
+      --muted： #94a3b8；
+    !
+
+    * ¡ @reset； !
+
+    body ¡
+      background： $bg；
+      color： $text；
+      font-family： system-ui， -apple-system， sans-serif；
+      line-height： 1.6；
+    !
+
+    nav ¡
+      background： alfa¿$panel， 85%?；
+      backdrop-filter： blur¿12px?；
+      border-bottom： 1px solid $border；
+      padding： 14px 24px；
+      display： flex；
+      justify-content： space-between；
+      align-items： center；
+      position： sticky；
+      top： 0；
+      z-index： 100；
+      gap： 12px；
+      flex-wrap： wrap；
+    !
+
+    .logo ¡
+      font-weight： 800；
+      font-size： 1.25rem；
+      color： $accent；
+      display： flex；
+      align-items： center；
+      gap： 10px；
+    !
+
+    .badge ¡
+      background： alfa¿$accent， 15%?；
+      color： $accent；
+      border： 1px solid alfa¿$accent， 40%?；
+      padding： 2px 10px；
+      font-size： 0.75rem；
+      @redondo；
+    !
+
+    .hero ¡
+      text-align： center；
+      padding： 48px 20px 32px 20px；
+      max-width： 880px；
+      margin： 0 auto；
+
+      h1 ¡
+        font-size： fluido¿2rem， 3.2rem?；
+        line-height： 1.15；
+        margin-bottom： 14px；
+        background： linear-gradient¿90deg， #38bdf8， #818cf8?；
+        -webkit-background-clip： text；
+        -webkit-text-fill-color： transparent；
+      !
+
+      p ¡
+        color： $muted；
+        font-size： 1.05rem；
+        margin-bottom： 20px；
+      !
+    !
+
+    .cdn-box ¡
+      display： inline-block；
+      background： $panel；
+      border： 1px solid $border；
+      padding： 10px 16px；
+      border-radius： 10px；
+      font-family： ui-monospace， Consolas， monospace；
+      font-size： 0.85rem；
+      color： #7dd3fc；
+      word-break： break-all；
+    !
+
+    .container ¡
+      max-width： 1280px；
+      margin： 0 auto；
+      padding： 0 20px 60px 20px；
+    !
+
+    .studio-grid ¡
+      display： grid；
+      grid-template-columns： 1fr 1fr 1fr；
+      gap： 14px；
+      margin-top： 24px；
+    !
+
+    @media ¿max-width： 960px? ¡
+      .studio-grid ¡ grid-template-columns： 1fr； !
+    !
+
+    .card ¡
+      background： $panel；
+      border： 1px solid $border；
+      border-radius： 12px；
+      overflow： hidden；
+      display： flex；
+      flex-direction： column；
+    !
+
+    .card-header ¡
+      background： $panel-alt；
+      padding： 10px 14px；
+      font-size： 0.8rem；
+      font-weight： 700；
+      color： $muted；
+      display： flex；
+      justify-content： space-between；
+      align-items： center；
+    !
+
+    textarea， pre ¡
+      width： 100%；
+      min-height： 360px；
+      padding： 14px；
+      background： transparent；
+      color： $text；
+      border： none；
+      font-family： ui-monospace， Consolas， monospace；
+      font-size： 0.88rem；
+      resize： vertical；
+      outline： none；
+    !
+
+    pre ¡
+      color： #7dd3fc；
+      white-space： pre-wrap；
+      overflow-y： auto；
+    !
+
+    .preview-box ¡
+      min-height： 360px；
+      padding： 24px；
+      @centrar；
+      background： radial-gradient¿circle at top， #131f38， #090d16?；
+    !
+
+    .btn ¡
+      background： $panel-alt；
+      color： $text；
+      border： 1px solid $border；
+      padding： 6px 12px；
+      border-radius： 6px；
+      cursor： pointer；
+      font-size： 0.82rem；
+      @suave；
+
+      &:hover ¡
+        border-color： $accent；
+        color： $accent；
+      !
+    !
+
+    .docs-section ¡
+      margin-top： 56px；
+
+      h2 ¡
+        font-size： 1.6rem；
+        margin-bottom： 8px；
+        color： $accent；
+      !
+    !
+
+    .cmd-grid ¡
+      display： grid；
+      grid-template-columns： repeat¿auto-fill， minmax¿260px， 1fr??；
+      gap： 14px；
+      margin-top： 20px；
+    !
+
+    .cmd-item ¡
+      background： $panel；
+      border： 1px solid $border；
+      border-radius： 10px；
+      padding： 14px；
+
+      code ¡
+        color： #38bdf8；
+        font-weight： 700；
+        font-size： 0.92rem；
+      !
+
+      p ¡
+        color： $muted；
+        font-size： 0.85rem；
+        margin-top： 6px；
+      !
+    !
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">
+      OlgaCSS <span class="badge">v2.0 • CDN jsDelivr</span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn" onclick="insertar('¡ !')">¡ !</button>
+      <button class="btn" onclick="insertar('¿ ?')">¿ ?</button>
+      <button class="btn" onclick="insertar('« »')">« »</button>
+      <button class="btn" onclick="insertar('： ；')">： ；</button>
+      <button class="btn" onclick="copiarCDN()">Copiar CDN</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>CSS Nativo sin Barreras de Teclado</h1>
+    <p>
+      Escribe hojas de estilo con paréntesis, llaves y signos de teclados <strong>US, LATAM y España</strong>, cargando <code>ocss.js</code> directo desde jsDelivr.
+    </p>
+    <div class="cdn-box" id="cdnUrl">https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/ocss.js</div>
+  </section>
+
+  <main class="container">
+    <div class="studio-grid">
+      <div class="card">
+        <div class="card-header">
+          <span>1. CÓDIGO FUENTE (.ocss)</span>
+          <label style="font-weight:normal; cursor:pointer;">
+            <input type="checkbox" id="chkMinify" onchange="compilar()" /> Minificar
+          </label>
+        </div>
+        <textarea id="editor" spellcheck="false">// Ejemplo oficial OlgaCSS v2.0 (CDN jsDelivr)
+
+@mixin brillo-borde ¡
+  border： 1px solid alfa¿#38bdf8， 45%?；
+  @sombra¿media?；
+!
+
+.tarjeta-olga ¡
+  @usar brillo-borde；
+  background： #111827；
+  color： #f8fafc；
+  padding： 24px；
+  border-radius： 18px；
+  tam： 300px auto；
+  text-align： center；
+  @suave；
+
+  &:hover ¡
+    transform： translateY¿-6px?；
+    border-color： #38bdf8；
+  !
+
+  .icono ¡
+    tam： 64px 64px；
+    @redondo；
+    @centrar；
+    margin： 0 auto 12px auto；
+    background： linear-gradient¿135deg， #0284c7， #6366f1?；
+    font-size： 1.6rem；
+    @animar¿flotar， 2.5s?；
+  !
+
+  .etiqueta::after ¡
+    content： « ✔ ¡Compilado con OlgaCSS! »；
+    display： block；
+    margin-top： 12px；
+    font-size： 0.82rem；
+    color： claro¿#38bdf8， 20%?；
+  !
+!</textarea>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>2. SALIDA CSS NATIVO</span>
+          <span id="byteCount">0 bytes</span>
+        </div>
+        <pre id="output"></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>3. VISTA PREVIA EN VIVO</span>
+          <span>Tiempo real</span>
+        </div>
+        <div class="preview-box">
+          <div class="tarjeta-olga">
+            <div class="icono">⚡</div>
+            <h3 style="margin-bottom:6px;">Motor OlgaCSS v2.0</h3>
+            <p style="font-size:0.88rem; color:#94a3b8;">
+              Usa <code>¡ !</code>, <code>¿ ?</code>, <code>« »</code>, mixins y anidamiento nativo.
+            </p>
+            <div class="etiqueta"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="docs-section">
+      <h2>Comandos Principales de OlgaCSS</h2>
+      <div class="cmd-grid">
+        <div class="cmd-item">
+          <code>¡ ... ! / ｛ ... ｝</code>
+          <p>Delimitadores de bloque alternativos a las llaves <code>{ }</code>.</p>
+        </div>
+        <div class="cmd-item">
+          <code>¿ ... ? / （ ... ） / 〔 ... 〕</code>
+          <p>Paréntesis universales para funciones y consultas.</p>
+        </div>
+        <div class="cmd-item">
+          <code>« ... » / “ ... ” / ‘ ... ’</code>
+          <p>Comillas protegidas sin alterar el texto interno.</p>
+        </div>
+        <div class="cmd-item">
+          <code>： ； ， ． ·</code>
+          <p>Signos de puntuación normalizados a CSS estándar.</p>
+        </div>
+        <div class="cmd-item">
+          <code>@centrar; / @centrar-col;</code>
+          <p>Centrado rápido con Flexbox.</p>
+        </div>
+        <div class="cmd-item">
+          <code>@fila(gap); / @columna(gap);</code>
+          <p>Contenedores flexibles con separación opcional.</p>
+        </div>
+        <div class="cmd-item">
+          <code>@cuadricula(cols, gap);</code>
+          <p>Grilla CSS Grid lista para usar.</p>
+        </div>
+        <div class="cmd-item">
+          <code>@cristal; / @sombra(nivel);</code>
+          <p>Efecto cristal y sombras predefinidas.</p>
+        </div>
+        <div class="cmd-item">
+          <code>$variable / fluido(min, max)</code>
+          <p>Variables CSS rápidas y escalado fluido con <code>clamp()</code>.</p>
+        </div>
+        <div class="cmd-item">
+          <code>oscuro() / claro() / alfa()</code>
+          <p>Ajustes de color con <code>color-mix()</code>.</p>
+        </div>
+        <div class="cmd-item">
+          <code>@mixin / @usar / &amp;</code>
+          <p>Mixins reutilizables y anidamiento de selectores.</p>
+        </div>
+        <div class="cmd-item">
+          <code>@animar(flotar | latido | girar | aparecer)</code>
+          <p>Animaciones integradas con <code>@keyframes</code> automáticos.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const editor = document.getElementById("editor");
+    const output = document.getElementById("output");
+    const byteCount = document.getElementById("byteCount");
+    const chkMinify = document.getElementById("chkMinify");
+
+    function compilar() {
+      if (!window.OlgaCSS) return;
+      const css = OlgaCSS.mount(editor.value, "playground-live-css", {
+        minify: chkMinify.checked,
+      });
+      output.textContent = css;
+      byteCount.textContent = `${new Blob([css]).size} bytes`;
+    }
+
+    function insertar(texto) {
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      editor.value =
+        editor.value.substring(0, start) + texto + editor.value.substring(end);
+      editor.focus();
+      editor.selectionStart = editor.selectionEnd = start + texto.length;
+      compilar();
+    }
+
+    function copiarCDN() {
+      const url = "https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/ocss.js";
+      navigator.clipboard?.writeText(url);
+    }
+
+    editor.addEventListener("input", compilar);
+    window.addEventListener("DOMContentLoaded", compilar);
+  </script>
+</body>
+</html>
+3. Ejemplo Listo de Uso: ejemplo.ocss
+CSS
+// ejemplo.ocss — Ejemplo cargable con <link rel="stylesheet" type="text/ocss" href="ejemplo.ocss">
+
+@mixin panel-oscuro ¡
+  background： #111827；
+  border： 1px solid #283548；
+  border-radius： 14px；
+  padding： 20px；
+  @sombra¿media?；
+!
+
+.aviso-cdn ¡
+  @usar panel-oscuro；
+  color： #f1f5f9；
+
+  .titulo ¡
+    color： #38bdf8；
+    font-size： fluido¿1.1rem， 1.5rem?；
+  !
+!
