@@ -23,7 +23,7 @@ Incluye el script oficial desde jsDelivr en el `<head>` de tu HTML:
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mi proyecto con OlgaCSS</title>
-  <script src="[https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/ocss.js](https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/ocss.js)"></script>
+  <script src="https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/3.1.0/ocss.js"></script>
   <!-- Hoja externa opcional -->
   <link rel="stylesheet" type="text/ocss" href="ejemplo.ocss" />
 </head>
