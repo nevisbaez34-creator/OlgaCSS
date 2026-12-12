@@ -6,7 +6,7 @@
 
 **OlgaCSS** es un motor CSS nativo ultrarrápido y sin dependencias que unifica la sintaxis de teclados **estadounidenses (US)**, **latinoamericanos (LATAM)** y **españoles (ES)**, incorporando **OlgaStrict** con reporte garantizado en consola, mixins parametrizables, anidamiento profundo, funciones y macros modernas.
 
-* **CDN Oficial:** `https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/ocss.js`
+* **CDN Oficial:** `https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/3.1.0/ocss.js`
 * **Extensión de archivo:** `.ocss`
 * **Tipo MIME:** `text/ocss`
 
