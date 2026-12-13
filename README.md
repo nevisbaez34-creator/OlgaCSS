@@ -4,6 +4,8 @@
 
 # OlgaCSS 3.2.0
 
+Español | [English](README.en.md)
+
 Motor CSS sin dependencias, con atajos en español. Escribes CSS normal, usas macros como `@centrar` y OlgaCSS lo convierte en CSS nativo en el navegador.
 
 - **Extensión:** `.ocss`
