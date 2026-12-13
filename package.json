@@ -1,0 +1,23 @@
+{
+  "name": "olgacss",
+  "version": "3.2.0",
+  "description": "CSS Engine ready for web production",
+  "main": "3.2.0/ocss.js",
+  "files": [
+    "3.2.0/ocss.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nevisbaez34-creator/OlgaCSS.git"
+  },
+  "keywords": [
+    "css",
+    "framework",
+    "olgacss",
+    "styling",
+    "no-build"
+  ],
+  "license": "Apache-2.0"
+}
