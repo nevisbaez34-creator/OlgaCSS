@@ -183,3 +183,9 @@ detener();
 ## Precompilar (opcional)
 
 No es obligatorio. Si quieres que los visitantes no compilen nada, genera el CSS con `OlgaCSS.compile()` y pégalo en un `<style>` normal.
+
+## Licencia
+
+Apache License 2.0. Ver los archivos `LICENSE` y `NOTICE`.
+
+El nombre "OlgaCSS" identifica la versión oficial de este proyecto. Las versiones modificadas deben usar otro nombre.
