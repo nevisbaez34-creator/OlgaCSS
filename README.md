@@ -15,7 +15,7 @@ Motor CSS sin dependencias, con atajos en español. Escribes CSS normal, usas ma
 ## Instalación por CDN
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/3.2.0/ocss.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/olgacss@3.2.0/3.2.0/ocss.js"></script>
 ```
 
 Cada versión vive en su propia carpeta (`3.1.0/`, `3.2.0/`...). Indica siempre el número de versión en el enlace.
@@ -43,7 +43,7 @@ Cada versión vive en su propia carpeta (`3.1.0/`, `3.2.0/`...). Indica siempre 
             @animar(aparecer);
         }
     </style>
-    <script src="https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/3.2.0/ocss.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/olgacss@3.2.0/3.2.0/ocss.js"></script>
 </head>
 <body>
     <h1>¡Hola mundo!</h1>
@@ -55,7 +55,7 @@ Cada versión vive en su propia carpeta (`3.1.0/`, `3.2.0/`...). Indica siempre 
 
 ```html
 <link type="text/ocss" href="estilos.ocss">
-<script src="https://cdn.jsdelivr.net/gh/nevisbaez34-creator/OlgaCSS/3.2.0/ocss.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/olgacss@3.2.0/3.2.0/ocss.js"></script>
 ```
 
 El archivo se descarga con `fetch`, así que necesitas un servidor (por ejemplo `python -m http.server`). No funciona abriendo el HTML con doble clic.
