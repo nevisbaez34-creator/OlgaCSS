@@ -5,6 +5,7 @@
   "main": "3.3.0/ocss.js",
   "files": [
     "3.3.0/ocss.js",
+    "logo.svg",
     "LICENSE",
     "README.md"
   ],
